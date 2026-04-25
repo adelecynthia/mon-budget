@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mon Budget</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:linear-gradient(135deg,#f8fafc,#eff6ff);min-height:100vh;color:#1e293b}
+button{cursor:pointer;border:none;font-family:inherit}
+
+/* HEADER */
+#header{background:#fff;border-bottom:1px solid #e2e8f0;padding:12px 20px;position:sticky;top:0;z-index:100;box-shadow:0 1px 3px rgba(0,0,0,0.05)}
+#header-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+#logo{display:flex;align-items:center;gap:8px;font-size:1.25rem;font-weight:700;background:linear-gradient(135deg,#3b82f6,#9333ea);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+#logo span{font-size:1.5rem}
+#nav-mois{display:flex;align-items:center;gap:8px;margin-left:auto}
+#nav-mois button{width:30px;height:30px;border-radius:50%;background:#f1f5f9;color:#475569;font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:background .15s}
+#nav-mois button:hover{background:#e2e8f0}
+#mois-label{font-weight:600;font-size:1rem;color:#1e293b;min-width:130px;text-align:center}
+#avantages-badges{display:flex;gap:8px;flex-wrap:wrap}
+.av-badge{background:#fff7ed;border:1px solid #fdba74;border-radius:20px;padding:3px 10px;font-size:.82rem;font-weight:600;color:#9a3412}
+
+/* STATS */
+#stats-bar{max-width:1100px;margin:16px auto 0;padding:0 16px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat-card{background:#fff;border-radius:16px;border:1px solid #e2e8f0;padding:14px 16px;box-shadow:0 1px 4px rgba(0,0,0,0.04)}
+.stat-card .label{font-size:.78rem;color:#64748b;margin-bottom:4px;font-weight:500}
+.stat-card .value{font-size:1.15rem;font-weight:700}
+.stat-card.vert .value{color:#10b981}
+.stat-card.rouge .value{color:#ef4444}
+.stat-card.bleu .value{color:#3b82f6}
+.stat-card.bleu.neg .value{color:#ef4444}
+#bar-repartition{margin-top:8px;height:6px;border-radius:3px;overflow:hidden;background:#f1f5f9;display:flex}
+#bar-repartition div{height:100%;transition:width .3s}
+
+/* TABS */
+#tabs-wrapper{max-width:1100px;margin:16px auto 0;padding:0 16px}
+#tabs{display:flex;gap:4px;background:#fff;border-radius:12px;padding:4px;border:1px solid #e2e8f0;box-shadow:0 1px 3px rgba(0,0,0,0.04);overflow-x:auto}
+.tab-btn{flex:1;min-width:0;padding:8px 12px;border-radius:8px;background:transparent;color:#64748b;font-size:.88rem;font-weight:500;transition:all .15s;white-space:nowrap}
+.tab-btn.active{background:linear-gradient(135deg,#3b82f6,#9333ea);color:#fff;font-weight:600}
+.tab-btn:hover:not(.active){background:#f1f5f9;color:#1e293b}
+
+/* CONTENT */
+#content{max-width:1100px;margin:16px auto 32px;padding:0 16px}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* CARDS */
+.card{background:#fff;border-radius:16px;border:1px solid #e2e8f0;box-shadow:0 1px 4px rgba(0,0,0,0.04);margin-bottom:16px;overflow:hidden}
+.card-header{padding:14px 18px;display:flex;align-items:center;justify-content:between;gap:8px;border-bottom:1px solid #f1f5f9}
+.card-header h3{font-size:.95rem;font-weight:600;flex:1}
+.card-body{padding:16px 18px}
+
+/* GRID */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+
+/* INPUTS */
+input[type=text],input[type=number],input[type=date],select{border:1px solid #e2e8f0;border-radius:7px;padding:7px 10px;font-size:.88rem;font-family:inherit;background:#fff;color:#1e293b;outline:none;transition:border-color .15s;width:100%}
+input:focus,select:focus{border-color:#3b82f6}
+
+/* ROW ITEMS */
+.row-item{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f8fafc}
+.row-item:last-child{border-bottom:none}
+.row-item .bar-cat{width:4px;height:32px;border-radius:2px;flex-shrink:0}
+.row-item .lib-input{flex:2;min-width:0}
+.row-item .cat-select{flex:1.2;min-width:0}
+.row-item .amount-input{width:110px;flex-shrink:0}
+.row-item .date-input{width:130px;flex-shrink:0}
+.btn-del{background:transparent;color:#cbd5e1;font-size:1.1rem;padding:2px 6px;border-radius:4px;transition:color .15s}
+.btn-del:hover{color:#ef4444}
+
+/* TOTAL ROW */
+.total-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0 0;font-weight:600;font-size:.95rem;border-top:2px solid #f1f5f9;margin-top:8px}
+.total-row .total-val{font-size:1.1rem}
+
+/* BUTTONS */
+.btn-add{padding:7px 14px;border-radius:8px;font-size:.85rem;font-weight:600;transition:all .15s;display:inline-flex;align-items:center;gap:5px}
+.btn-add:hover{filter:brightness(.92)}
+.btn-green{background:#10b981;color:#fff}
+.btn-red{background:#ef4444;color:#fff}
+.btn-orange{background:#f97316;color:#fff}
+.btn-violet{background:#8b5cf6;color:#fff}
+.btn-amber{background:#f59e0b;color:#fff}
+.btn-blue{background:#3b82f6;color:#fff}
+.btn-gray{background:#f1f5f9;color:#475569;border:1px solid #e2e8f0}
+
+/* LIVRETS */
+.livret-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.livret-card{border-radius:14px;padding:16px;border:1px solid #e2e8f0;position:relative;transition:box-shadow .15s}
+.livret-card:hover{box-shadow:0 4px 12px rgba(0,0,0,0.08)}
+.livret-name{font-weight:700;font-size:1rem;margin-bottom:8px}
+.livret-solde{font-size:1.4rem;font-weight:700;margin-bottom:4px}
+.livret-versement{font-size:.82rem;color:#64748b}
+.livret-projete{font-size:.85rem;font-weight:600;margin-top:6px}
+.btn-del-livret{position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.05);color:#94a3b8;width:22px;height:22px;border-radius:50%;font-size:.8rem;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.btn-del-livret:hover{background:#fee2e2;color:#ef4444}
+
+/* ÉPARGNE BANDEAU */
+#epargne-bandeau{background:linear-gradient(135deg,#3b82f6,#9333ea);color:#fff;border-radius:16px;padding:20px 24px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center}
+#epargne-bandeau .big-val{font-size:2rem;font-weight:700}
+#epargne-bandeau .sub{font-size:.88rem;opacity:.85}
+
+/* AVANTAGES */
+.av-card{border-radius:14px;padding:14px;border:2px solid;margin-bottom:10px}
+.av-card .av-header{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.av-card .av-type{font-weight:700;font-size:.9rem}
+.av-card .av-note{font-size:.82rem;color:#64748b;flex:1}
+.av-barre-wrap{height:6px;background:#f1f5f9;border-radius:3px;overflow:hidden;margin:6px 0}
+.av-barre{height:100%;border-radius:3px;transition:width .3s}
+.av-montants{display:flex;justify-content:space-between;font-size:.82rem;color:#64748b}
+.av-alert{font-size:.78rem;font-weight:600;margin-top:4px}
+.av-row-inputs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.av-row-inputs input,
+.av-row-inputs select{flex:1;min-width:80px}
+
+/* RAPPELS */
+.rappel-card{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:12px;margin-bottom:8px}
+.rappel-header{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.rappel-row-inputs{display:flex;gap:6px;flex-wrap:wrap}
+.rappel-row-inputs input{flex:1;min-width:80px}
+
+/* GRAPHIQUES */
+.chart-container{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.pie-wrap{flex:0 0 auto}
+.pie-legend{flex:1;min-width:180px}
+.pie-legend-item{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.85rem}
+.pie-legend-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+.cat-cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.cat-card{border-radius:12px;padding:12px;border:1px solid #e2e8f0}
+.cat-card .cc-name{font-size:.8rem;color:#64748b;margin-bottom:4px}
+.cat-card .cc-val{font-size:1.1rem;font-weight:700}
+.cat-card .cc-pct{font-size:.8rem;font-weight:600;opacity:.7}
+
+/* HISTORIQUE */
+.hist-toggle{display:flex;gap:4px;background:#f1f5f9;border-radius:10px;padding:3px;margin-bottom:16px;width:fit-content}
+.hist-toggle button{padding:6px 18px;border-radius:8px;background:transparent;color:#64748b;font-size:.88rem;font-weight:500;transition:all .15s}
+.hist-toggle button.active{background:#fff;color:#1e293b;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,0.08)}
+.hist-table{width:100%;border-collapse:collapse;font-size:.85rem}
+.hist-table th{text-align:left;padding:8px 10px;border-bottom:2px solid #e2e8f0;color:#64748b;font-weight:600}
+.hist-table td{padding:8px 10px;border-bottom:1px solid #f1f5f9}
+.hist-table tr:hover td{background:#f8fafc}
+.annee-card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin-bottom:10px;cursor:pointer;transition:box-shadow .15s}
+.annee-card:hover{box-shadow:0 4px 12px rgba(0,0,0,0.08)}
+.annee-card h4{font-size:1.1rem;font-weight:700;margin-bottom:8px}
+.annee-card .annee-stats{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem}
+
+/* GLOBAL ACTIONS */
+#global-actions{max-width:1100px;margin:0 auto 32px;padding:0 16px;display:flex;gap:8px;flex-wrap:wrap}
+.btn-action{padding:8px 16px;border-radius:10px;font-size:.85rem;font-weight:600;transition:all .15s}
+
+/* MODAL */
+#modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:500;display:none;align-items:center;justify-content:center}
+#modal-overlay.open{display:flex}
+#modal-box{background:#fff;border-radius:16px;padding:24px;max-width:420px;width:90%;box-shadow:0 20px 40px rgba(0,0,0,.15)}
+#modal-box h3{font-size:1.1rem;font-weight:700;margin-bottom:16px}
+#modal-box .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+.modal-form-row{margin-bottom:12px}
+.modal-form-row label{display:block;font-size:.82rem;font-weight:600;color:#64748b;margin-bottom:4px}
+
+/* RESPONSIVE */
+@media(max-width:720px){
+  #stats-bar{grid-template-columns:1fr 1fr}
+  .grid-2{grid-template-columns:1fr}
+  .tab-btn{padding:7px 8px;font-size:.8rem}
+  #epargne-bandeau{flex-direction:column;gap:8px}
+}
+@media(max-width:480px){
+  #stats-bar{grid-template-columns:1fr 1fr}
+  .row-item{flex-wrap:wrap}
+}
+
+/* SCROLLABLE DEPENSES */
+#depenses-fixes-list{max-height:380px;overflow-y:auto;padding-right:4px}
+#depenses-fixes-list::-webkit-scrollbar{width:4px}
+#depenses-fixes-list::-webkit-scrollbar-track{background:#f1f5f9;border-radius:2px}
+#depenses-fixes-list::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:2px}
+
+svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div id="header">
+  <div id="header-inner">
+    <div id="logo"><span>💰</span> Mon Budget</div>
+    <div id="avantages-badges"></div>
+    <div id="nav-mois">
+      <button onclick="moisPrev()" title="Mois précédent">‹</button>
+      <div id="mois-label">— —</div>
+      <button onclick="moisNext()" title="Mois suivant">›</button>
+    </div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div id="stats-bar">
+  <div class="stat-card vert">
+    <div class="label">Revenus</div>
+    <div class="value" id="s-revenus">0 €</div>
+  </div>
+  <div class="stat-card rouge">
+    <div class="label">Dépenses totales</div>
+    <div class="value" id="s-depenses">0 €</div>
+  </div>
+  <div class="stat-card bleu" id="sc-solde">
+    <div class="label">Solde disponible</div>
+    <div class="value" id="s-solde">0 €</div>
+  </div>
+  <div class="stat-card" style="grid-column:auto">
+    <div class="label" id="s-taux-label">Répartition</div>
+    <div id="bar-repartition">
+      <div id="bp-fixes" style="background:#ef4444;width:0%"></div>
+      <div id="bp-vars" style="background:#f97316;width:0%"></div>
+      <div id="bp-epargne" style="background:#3b82f6;width:0%"></div>
+    </div>
+    <div id="s-taux" style="font-size:.78rem;color:#64748b;margin-top:4px"></div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div id="tabs-wrapper">
+  <div id="tabs">
+    <button class="tab-btn active" onclick="showTab(0)">✏️ Saisie</button>
+    <button class="tab-btn" onclick="showTab(1)">💰 Épargne</button>
+    <button class="tab-btn" onclick="showTab(2)">📊 Graphiques</button>
+    <button class="tab-btn" onclick="showTab(3)">📈 Historique</button>
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div id="content">
+
+  <!-- TAB 0 SAISIE -->
+  <div class="tab-panel active" id="tab-0">
+    <div class="grid-2">
+      <!-- REVENUS -->
+      <div class="card">
+        <div class="card-header">
+          <h3>💵 Revenus</h3>
+          <button class="btn-add btn-green" onclick="addRevenu()">+ Ajouter</button>
+        </div>
+        <div class="card-body">
+          <div id="revenus-list"></div>
+          <div class="total-row">
+            <span>Total revenus</span>
+            <span class="total-val" id="t-revenus" style="color:#10b981">0 €</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- DEPENSES VARIABLES -->
+      <div class="card">
+        <div class="card-header">
+          <h3>🛒 Dépenses variables</h3>
+          <button class="btn-add btn-orange" onclick="addVariable()">+ Ajouter</button>
+        </div>
+        <div class="card-body">
+          <div id="variables-list"></div>
+          <div class="total-row">
+            <span>Total variables</span>
+            <span class="total-val" id="t-variables" style="color:#f97316">0 €</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEPENSES FIXES -->
+    <div class="card">
+      <div class="card-header">
+        <h3>📌 Dépenses fixes</h3>
+        <button class="btn-add btn-red" onclick="addFix()">+ Ajouter</button>
+      </div>
+      <div class="card-body">
+        <div id="depenses-fixes-list"></div>
+        <div class="total-row">
+          <span>Total fixes</span>
+          <span class="total-val" id="t-fixes" style="color:#ef4444">0 €</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EPARGNE CE MOIS -->
+    <div class="card">
+      <div class="card-header">
+        <h3>🏦 Épargne ce mois</h3>
+      </div>
+      <div class="card-body">
+        <div id="epargne-saisie-list" class="livret-grid"></div>
+        <div class="total-row">
+          <span>Total versé ce mois</span>
+          <span class="total-val" id="t-epargne" style="color:#3b82f6">0 €</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- AVANTAGES -->
+    <div class="card">
+      <div class="card-header">
+        <h3>🎁 Avantages &amp; bons</h3>
+        <button class="btn-add btn-violet" onclick="addAvantage()">+ Ajouter</button>
+      </div>
+      <div class="card-body">
+        <div id="avantages-list"></div>
+      </div>
+    </div>
+
+    <!-- RAPPELS -->
+    <div class="card">
+      <div class="card-header">
+        <h3>📝 Rappels annuels</h3>
+        <button class="btn-add btn-amber" onclick="addNote()">+ Ajouter</button>
+      </div>
+      <div class="card-body">
+        <div id="notes-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 1 EPARGNE -->
+  <div class="tab-panel" id="tab-1">
+    <div id="epargne-bandeau">
+      <div>
+        <div class="sub">Total épargne global</div>
+        <div class="big-val" id="e-total-global">0 €</div>
+      </div>
+      <div style="text-align:right">
+        <div class="sub">Versé ce mois</div>
+        <div style="font-size:1.4rem;font-weight:700" id="e-verse-mois">0 €</div>
+      </div>
+    </div>
+    <div id="livrets-grid" class="livret-grid"></div>
+    <div style="margin-top:8px">
+      <button class="btn-add btn-blue" onclick="openModalLivret()">+ Nouveau livret</button>
+    </div>
+  </div>
+
+  <!-- TAB 2 GRAPHIQUES -->
+  <div class="tab-panel" id="tab-2">
+    <div class="grid-2">
+      <!-- CAMEMBERT -->
+      <div class="card">
+        <div class="card-header"><h3>Répartition par catégorie</h3></div>
+        <div class="card-body">
+          <div class="chart-container">
+            <div class="pie-wrap"><svg id="pie-svg" width="180" height="180" viewBox="0 0 180 180"></svg></div>
+            <div class="pie-legend" id="pie-legend"></div>
+          </div>
+        </div>
+      </div>
+      <!-- BARRES -->
+      <div class="card">
+        <div class="card-header"><h3>Vue d'ensemble mensuelle</h3></div>
+        <div class="card-body">
+          <svg id="bars-svg" width="100%" height="220" viewBox="0 0 400 220"></svg>
+        </div>
+      </div>
+    </div>
+    <!-- DETAIL CATEGORIES -->
+    <div class="card">
+      <div class="card-header"><h3>Détail par catégorie</h3></div>
+      <div class="card-body">
+        <div class="cat-cards-grid" id="cat-cards"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3 HISTORIQUE -->
+  <div class="tab-panel" id="tab-3">
+    <div class="hist-toggle">
+      <button class="active" id="hist-btn-m" onclick="showHist('mensuel')">Mensuel</button>
+      <button id="hist-btn-a" onclick="showHist('annuel')">Annuel</button>
+    </div>
+    <div id="hist-mensuel"></div>
+    <div id="hist-annuel" style="display:none"></div>
+  </div>
+
+</div>
+
+<!-- GLOBAL ACTIONS -->
+<div id="global-actions">
+  <button class="btn-action btn-gray" onclick="exportJSON()">⬇ Exporter sauvegarde</button>
+  <button class="btn-action btn-gray" onclick="importJSON()">⬆ Importer</button>
+  <button class="btn-action" style="background:#fee2e2;color:#991b1b;border:1px solid #fca5a5" onclick="resetMois()">✕ Réinitialiser ce mois</button>
+  <input type="file" id="import-file" accept=".json" style="display:none" onchange="handleImport(event)">
+</div>
+
+<!-- MODAL -->
+<div id="modal-overlay" onclick="closeModal(event)">
+  <div id="modal-box">
+    <h3 id="modal-title">Nouveau livret</h3>
+    <div id="modal-body"></div>
+    <div class="modal-actions">
+      <button class="btn-add btn-gray" onclick="closeModalDirect()">Annuler</button>
+      <button class="btn-add btn-blue" id="modal-confirm" onclick="modalConfirm()">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// CONSTANTES
+// ============================================================
+var CATS_COULEURS = {
+  'Logement':'#8b5cf6','Énergie':'#f59e0b','Télécoms':'#06b6d4',
+  'Assurances':'#ef4444','Abonnements':'#ec4899','Alimentation':'#10b981',
+  'Transport':'#3b82f6','Loisirs':'#f97316','Santé':'#14b8a6','Autre':'#6b7280'
+};
+var CATS_LIST = Object.keys(CATS_COULEURS);
+
+var AV_TYPES = {
+  'Chèques cadeaux':{icon:'🎀',bg:'#fff7ed',border:'#fdba74'},
+  'Chèques vacances':{icon:'🏖️',bg:'#eff6ff',border:'#93c5fd'},
+  'Carte cadeau':{icon:'🎁',bg:'#fdf4ff',border:'#e879f9'},
+  'Tickets restaurant':{icon:'🍽️',bg:'#f0fdf4',border:'#86efac'},
+  'Autre':{icon:'💳',bg:'#f8fafc',border:'#cbd5e1'}
+};
+var AV_TYPES_LIST = Object.keys(AV_TYPES);
+
+var FIXES_DEFAUT = [
+  {libelle:'Loyer / Crédit immobilier',categorie:'Logement'},
+  {libelle:'Électricité',categorie:'Énergie'},
+  {libelle:'Gaz',categorie:'Énergie'},
+  {libelle:'Eau',categorie:'Énergie'},
+  {libelle:'Internet / Box',categorie:'Télécoms'},
+  {libelle:'Forfait mobile',categorie:'Télécoms'},
+  {libelle:'Assurance habitation',categorie:'Assurances'},
+  {libelle:'Assurance auto',categorie:'Assurances'},
+  {libelle:'Mutuelle santé',categorie:'Assurances'},
+  {libelle:'Netflix',categorie:'Abonnements'},
+  {libelle:'Spotify',categorie:'Abonnements'},
+  {libelle:'Salle de sport',categorie:'Abonnements'}
+];
+
+var MOIS_NOMS = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+var STORAGE_KEY = 'budget_data_v1';
+
+// ============================================================
+// STATE
+// ============================================================
+var state = {donnees:{},livrets:[],notes:[],avantages:[]};
+var currentMois = '';
+var currentTab = 0;
+var _modalAction = null;
+
+// ============================================================
+// UTILS
+// ============================================================
+function fmt(v){
+  return new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(v||0);
+}
+function uid(){
+  return Math.random().toString(36).slice(2)+Date.now().toString(36);
+}
+function todayStr(){
+  return new Date().toISOString().split('T')[0];
+}
+function moisKey(d){
+  var y=d.getFullYear(),m=d.getMonth()+1;
+  return y+'-'+(m<10?'0'+m:m);
+}
+function parseMois(k){
+  var p=k.split('-');return{year:parseInt(p[0]),month:parseInt(p[1])-1};
+}
+function moisLabel(k){
+  var p=parseMois(k);
+  return MOIS_NOMS[p.month]+' '+p.year;
+}
+function getDonneesMois(k){
+  return state.donnees[k]||null;
+}
+function getMoisKeys(){
+  return Object.keys(state.donnees).sort();
+}
+function catColor(cat){
+  return CATS_COULEURS[cat]||'#6b7280';
+}
+
+// ============================================================
+// SAUVEGARDE / CHARGEMENT
+// ============================================================
+function save(){
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){}
+}
+function load(){
+  try{
+    var d=localStorage.getItem(STORAGE_KEY);
+    if(d){state=JSON.parse(d);}
+  }catch(e){state={donnees:{},livrets:[],notes:[],avantages:[]};}
+  if(!state.donnees)state.donnees={};
+  if(!state.livrets)state.livrets=[];
+  if(!state.notes)state.notes=[];
+  if(!state.avantages)state.avantages=[];
+}
+
+// ============================================================
+// INIT MOIS COURANT
+// ============================================================
+function initMois(k){
+  if(state.donnees[k])return;
+  var keys=getMoisKeys();
+  var prev=null;
+  for(var i=keys.length-1;i>=0;i--){
+    if(keys[i]<k){prev=keys[i];break;}
+  }
+  if(prev){
+    var src=state.donnees[prev];
+    state.donnees[k]={
+      revenus:src.revenus.map(function(r){return{id:uid(),libelle:r.libelle,montant:r.montant};}),
+      depensesFixes:src.depensesFixes.map(function(r){return{id:uid(),libelle:r.libelle,montant:r.montant,categorie:r.categorie};}),
+      depensesVariables:[],
+      versements:src.versements.map(function(r){return{id:uid(),livretId:r.livretId,montant:r.montant};})
+    };
+  }else{
+    state.donnees[k]={
+      revenus:[],
+      depensesFixes:FIXES_DEFAUT.map(function(f){return{id:uid(),libelle:f.libelle,montant:0,categorie:f.categorie};}),
+      depensesVariables:[],
+      versements:[]
+    };
+  }
+  save();
+}
+
+// ============================================================
+// NAVIGATION MOIS
+// ============================================================
+function moisPrev(){
+  var p=parseMois(currentMois);
+  var d=new Date(p.year,p.month-1,1);
+  currentMois=moisKey(d);
+  initMois(currentMois);
+  render();
+}
+function moisNext(){
+  var p=parseMois(currentMois);
+  var d=new Date(p.year,p.month+1,1);
+  currentMois=moisKey(d);
+  initMois(currentMois);
+  render();
+}
+
+// ============================================================
+// CALCULS
+// ============================================================
+function calcTotaux(k){
+  var d=getDonneesMois(k);
+  if(!d)return{revenus:0,fixes:0,variables:0,epargne:0,solde:0};
+  var r=d.revenus.reduce(function(s,x){return s+(parseFloat(x.montant)||0);},0);
+  var f=d.depensesFixes.reduce(function(s,x){return s+(parseFloat(x.montant)||0);},0);
+  var v=d.depensesVariables.reduce(function(s,x){return s+(parseFloat(x.montant)||0);},0);
+  var e=(d.versements||[]).reduce(function(s,x){return s+(parseFloat(x.montant)||0);},0);
+  return{revenus:r,fixes:f,variables:v,epargne:e,solde:r-f-v-e};
+}
+function calcCats(k){
+  var d=getDonneesMois(k);
+  if(!d)return{};
+  var cats={};
+  d.depensesFixes.forEach(function(x){
+    var c=x.categorie||'Autre',m=parseFloat(x.montant)||0;
+    cats[c]=(cats[c]||0)+m;
+  });
+  d.depensesVariables.forEach(function(x){
+    var c=x.categorie||'Autre',m=parseFloat(x.montant)||0;
+    cats[c]=(cats[c]||0)+m;
+  });
+  return cats;
+}
+function totalEpargneGlobal(){
+  return state.livrets.reduce(function(s,l){return s+(parseFloat(l.solde)||0);},0);
+}
+function versementLivretMois(livretId,k){
+  var d=getDonneesMois(k);
+  if(!d||!d.versements)return 0;
+  var v=d.versements.find(function(x){return x.livretId===livretId;});
+  return v?parseFloat(v.montant)||0:0;
+}
+
+// ============================================================
+// PATCH SANS RE-RENDER
+// ============================================================
+function patchField(section,id,key,val){
+  var d=getDonneesMois(currentMois);
+  if(!d)return;
+  var arr=null;
+  if(section==='revenus')arr=d.revenus;
+  else if(section==='fixes')arr=d.depensesFixes;
+  else if(section==='variables')arr=d.depensesVariables;
+  else if(section==='versements')arr=d.versements;
+  else if(section==='notes'){arr=state.notes;}
+  else if(section==='avantages'){arr=state.avantages;}
+  if(!arr)return;
+  var item=arr.find(function(x){return x.id===id;});
+  if(item){item[key]=val;}
+  save();
+}
+
+window.patch=function(section,id,key,val){
+  patchField(section,id,key,val);
+  if(key==='montant')refreshTotals();
+  else if(key==='categorie')render();
+};
+
+function refreshTotals(){
+  var t=calcTotaux(currentMois);
+  var fmtV=fmt;
+  document.getElementById('s-revenus').textContent=fmtV(t.revenus);
+  document.getElementById('s-depenses').textContent=fmtV(t.fixes+t.variables);
+  document.getElementById('s-solde').textContent=fmtV(t.solde);
+  var sc=document.getElementById('sc-solde');
+  if(t.solde<0)sc.classList.add('neg');else sc.classList.remove('neg');
+  var r=t.revenus||1;
+  var pf=Math.min(100,Math.round(t.fixes/r*100));
+  var pv=Math.min(100-pf,Math.round(t.variables/r*100));
+  var pe=Math.min(100-pf-pv,Math.round(t.epargne/r*100));
+  document.getElementById('bp-fixes').style.width=pf+'%';
+  document.getElementById('bp-vars').style.width=pv+'%';
+  document.getElementById('bp-epargne').style.width=pe+'%';
+  document.getElementById('s-taux').textContent='Fixes '+pf+'% · Variables '+pv+'% · Épargne '+pe+'%';
+
+  // update totaux inline
+  var d=getDonneesMois(currentMois);
+  if(!d)return;
+  var tr=d.revenus.reduce(function(s,x){return s+(parseFloat(x.montant)||0);},0);
+  var tf=d.depensesFixes.reduce(function(s,x){return s+(parseFloat(x.montant)||0);},0);
+  var tv=d.depensesVariables.reduce(function(s,x){return s+(parseFloat(x.montant)||0);},0);
+  var te=(d.versements||[]).reduce(function(s,x){return s+(parseFloat(x.montant)||0);},0);
+  var elTr=document.getElementById('t-revenus');
+  var elTf=document.getElementById('t-fixes');
+  var elTv=document.getElementById('t-variables');
+  var elTe=document.getElementById('t-epargne');
+  if(elTr)elTr.textContent=fmt(tr);
+  if(elTf)elTf.textContent=fmt(tf);
+  if(elTv)elTv.textContent=fmt(tv);
+  if(elTe)elTe.textContent=fmt(te);
+}
+
+// ============================================================
+// RENDER HEADER AVANTAGES BADGES
+// ============================================================
+function renderAvantagesBadges(){
+  var badges='';
+  var byType={};
+  state.avantages.forEach(function(av){
+    var restant=(parseFloat(av.montantInitial)||0)-(parseFloat(av.utilise)||0);
+    if(restant>0){
+      byType[av.type]=(byType[av.type]||0)+restant;
+    }
+  });
+  Object.keys(byType).forEach(function(t){
+    var info=AV_TYPES[t]||AV_TYPES['Autre'];
+    badges+='<span class="av-badge" style="background:'+info.bg+';border-color:'+info.border+'">'+info.icon+' '+fmt(byType[t])+'</span>';
+  });
+  document.getElementById('avantages-badges').innerHTML=badges;
+}
+
+// ============================================================
+// RENDER TAB SAISIE
+// ============================================================
+function renderSaisie(){
+  var d=getDonneesMois(currentMois);
+  if(!d)return;
+
+  // REVENUS
+  var html='';
+  d.revenus.forEach(function(r){
+    html+='<div class="row-item">'
+      +'<input class="lib-input" type="text" value="'+esc(r.libelle)+'" placeholder="Libellé" oninput="patch(\'revenus\',\''+r.id+'\',\'libelle\',this.value)">'
+      +'<input class="amount-input" type="number" value="'+(r.montant||'')+'" placeholder="0" min="0" step="0.01" oninput="patch(\'revenus\',\''+r.id+'\',\'montant\',parseFloat(this.value)||0)">'
+      +'<button class="btn-del" onclick="delItem(\'revenus\',\''+r.id+'\')">✕</button>'
+      +'</div>';
+  });
+  document.getElementById('revenus-list').innerHTML=html;
+
+  // FIXES
+  var html2='';
+  d.depensesFixes.forEach(function(r){
+    var col=catColor(r.categorie);
+    html2+='<div class="row-item">'
+      +'<div class="bar-cat" style="background:'+col+'"></div>'
+      +'<input class="lib-input" type="text" value="'+esc(r.libelle)+'" placeholder="Libellé" oninput="patch(\'fixes\',\''+r.id+'\',\'libelle\',this.value)">'
+      +'<select class="cat-select" onchange="patch(\'fixes\',\''+r.id+'\',\'categorie\',this.value)">'+catOptions(r.categorie)+'</select>'
+      +'<input class="amount-input" type="number" value="'+(r.montant||'')+'" placeholder="0" min="0" step="0.01" oninput="patch(\'fixes\',\''+r.id+'\',\'montant\',parseFloat(this.value)||0)">'
+      +'<button class="btn-del" onclick="delItem(\'fixes\',\''+r.id+'\')">✕</button>'
+      +'</div>';
+  });
+  document.getElementById('depenses-fixes-list').innerHTML=html2;
+
+  // VARIABLES
+  var html3='';
+  d.depensesVariables.forEach(function(r){
+    html3+='<div class="row-item">'
+      +'<input class="date-input" type="date" value="'+(r.date||todayStr())+'" onchange="patch(\'variables\',\''+r.id+'\',\'date\',this.value)">'
+      +'<input class="lib-input" type="text" value="'+esc(r.libelle)+'" placeholder="Libellé" oninput="patch(\'variables\',\''+r.id+'\',\'libelle\',this.value)">'
+      +'<select class="cat-select" onchange="patch(\'variables\',\''+r.id+'\',\'categorie\',this.value)">'+catOptions(r.categorie)+'</select>'
+      +'<input class="amount-input" type="number" value="'+(r.montant||'')+'" placeholder="0" min="0" step="0.01" oninput="patch(\'variables\',\''+r.id+'\',\'montant\',parseFloat(this.value)||0)">'
+      +'<button class="btn-del" onclick="delItem(\'variables\',\''+r.id+'\')">✕</button>'
+      +'</div>';
+  });
+  document.getElementById('variables-list').innerHTML=html3;
+
+  // EPARGNE SAISIE
+  var html4='';
+  state.livrets.forEach(function(l){
+    var v=versementLivretMois(l.id,currentMois);
+    var col=l.couleur||'#3b82f6';
+    var versId=getOrCreateVersement(l.id);
+    html4+='<div class="livret-card" style="background:'+hexLighter(col)+'20;border-color:'+col+'40">'
+      +'<div class="livret-name" style="color:'+col+'">'+esc(l.nom)+'</div>'
+      +'<div style="font-size:.8rem;color:#64748b;margin-bottom:6px">Solde actuel : '+fmt(l.solde)+'</div>'
+      +'<label style="font-size:.78rem;color:#64748b;display:block;margin-bottom:3px">Versement ce mois</label>'
+      +'<input type="number" value="'+(v||'')+'" placeholder="0" min="0" step="0.01" style="width:100%" oninput="patchVersement(\''+l.id+'\',parseFloat(this.value)||0)">'
+      +'</div>';
+  });
+  if(state.livrets.length===0){
+    html4='<div style="color:#94a3b8;font-size:.88rem;padding:8px">Aucun livret. Créez-en un dans l\'onglet Épargne.</div>';
+  }
+  document.getElementById('epargne-saisie-list').innerHTML=html4;
+
+  // AVANTAGES
+  renderAvantages();
+
+  // NOTES
+  renderNotes();
+}
+
+function getOrCreateVersement(livretId){
+  var d=getDonneesMois(currentMois);
+  if(!d.versements)d.versements=[];
+  var v=d.versements.find(function(x){return x.livretId===livretId;});
+  if(!v){
+    v={id:uid(),livretId:livretId,montant:0};
+    d.versements.push(v);
+    save();
+  }
+  return v.id;
+}
+
+function patchVersement(livretId,val){
+  var d=getDonneesMois(currentMois);
+  if(!d.versements)d.versements=[];
+  var v=d.versements.find(function(x){return x.livretId===livretId;});
+  if(v){v.montant=val;}
+  else{d.versements.push({id:uid(),livretId:livretId,montant:val});}
+  // update livret solde
+  save();
+  refreshTotals();
+  // also update épargne tab if visible
+  if(currentTab===1)renderEpargne();
+}
+
+function renderAvantages(){
+  var html='';
+  state.avantages.forEach(function(av){
+    var info=AV_TYPES[av.type]||AV_TYPES['Autre'];
+    var init=parseFloat(av.montantInitial)||0;
+    var util=parseFloat(av.utilise)||0;
+    var restant=Math.max(0,init-util);
+    var pct=init>0?Math.min(100,Math.round(util/init*100)):0;
+    var alertHtml='';
+    if(av.expiration){
+      var diff=Math.round((new Date(av.expiration)-new Date())/(1000*86400));
+      if(diff<0)alertHtml='<div class="av-alert" style="color:#ef4444">🔴 Expiré il y a '+Math.abs(diff)+' j</div>';
+      else if(diff<30)alertHtml='<div class="av-alert" style="color:#ef4444">🔴 Expire dans '+diff+' j</div>';
+      else if(diff<90)alertHtml='<div class="av-alert" style="color:#f97316">🟠 Expire dans '+diff+' j</div>';
+      else alertHtml='<div class="av-alert" style="color:#10b981">✅ Expire le '+fmtDate(av.expiration)+'</div>';
+    }
+    html+='<div class="av-card" style="background:'+info.bg+';border-color:'+info.border+'">'
+      +'<div class="av-header">'
+      +'<span>'+info.icon+'</span>'
+      +'<span class="av-type">'+av.type+'</span>'
+      +'<input type="text" value="'+esc(av.note||'')+'" placeholder="Note…" style="flex:1;font-size:.82rem" oninput="patch(\'avantages\',\''+av.id+'\',\'note\',this.value)">'
+      +'<button class="btn-del" onclick="delAvantage(\''+av.id+'\')">✕</button>'
+      +'</div>'
+      +'<div class="av-row-inputs">'
+      +'<div style="flex:1;min-width:80px"><label style="font-size:.75rem;color:#64748b;display:block">Type</label>'
+      +'<select onchange="patch(\'avantages\',\''+av.id+'\',\'type\',this.value)">'+avTypeOptions(av.type)+'</select></div>'
+      +'<div style="flex:1;min-width:80px"><label style="font-size:.75rem;color:#64748b;display:block">Montant initial</label>'
+      +'<input type="number" value="'+(init||'')+'" placeholder="0" min="0" step="0.01" oninput="patch(\'avantages\',\''+av.id+'\',\'montantInitial\',parseFloat(this.value)||0);refreshTotals()"></div>'
+      +'<div style="flex:1;min-width:80px"><label style="font-size:.75rem;color:#64748b;display:block">Utilisé</label>'
+      +'<input type="number" value="'+(util||'')+'" placeholder="0" min="0" step="0.01" oninput="patch(\'avantages\',\''+av.id+'\',\'utilise\',parseFloat(this.value)||0);renderHeaderBadgesOnly()"></div>'
+      +'<div style="flex:1;min-width:80px"><label style="font-size:.75rem;color:#64748b;display:block">Expiration</label>'
+      +'<input type="date" value="'+(av.expiration||'')+'" onchange="patch(\'avantages\',\''+av.id+'\',\'expiration\',this.value)"></div>'
+      +'</div>'
+      +'<div class="av-barre-wrap"><div class="av-barre" style="width:'+pct+'%;background:'+info.border+'"></div></div>'
+      +'<div class="av-montants"><span>Utilisé : '+fmt(util)+'</span><span>Restant : '+fmt(restant)+'</span></div>'
+      +alertHtml
+      +'</div>';
+  });
+  document.getElementById('avantages-list').innerHTML=html;
+  renderAvantagesBadges();
+}
+
+function renderHeaderBadgesOnly(){
+  var d=getDonneesMois(currentMois);
+  if(!d)return;
+  renderAvantagesBadges();
+}
+
+function renderNotes(){
+  var html='';
+  state.notes.forEach(function(n){
+    var alertHtml='';
+    if(n.dateRenouv){
+      var diff=Math.round((new Date(n.dateRenouv)-new Date())/(1000*86400));
+      if(diff<0)alertHtml='<span style="font-size:.78rem;color:#ef4444;font-weight:600;margin-left:8px">🔴 Échu</span>';
+      else if(diff<30)alertHtml='<span style="font-size:.78rem;color:#ef4444;font-weight:600;margin-left:8px">🔴 Dans '+diff+' j</span>';
+      else if(diff<90)alertHtml='<span style="font-size:.78rem;color:#f97316;font-weight:600;margin-left:8px">🟠 Dans '+diff+' j</span>';
+      else alertHtml='<span style="font-size:.78rem;color:#10b981;font-weight:600;margin-left:8px">✅ '+fmtDate(n.dateRenouv)+'</span>';
+    }
+    html+='<div class="rappel-card">'
+      +'<div class="rappel-header">'
+      +'<input type="text" value="'+esc(n.libelle||'')+'" placeholder="Libellé" style="flex:2;min-width:100px" oninput="patch(\'notes\',\''+n.id+'\',\'libelle\',this.value)">'
+      +'<input type="number" value="'+(n.montant||'')+'" placeholder="Montant" style="width:100px" oninput="patch(\'notes\',\''+n.id+'\',\'montant\',parseFloat(this.value)||0)">'
+      +alertHtml
+      +'<button class="btn-del" onclick="delNote(\''+n.id+'\')">✕</button>'
+      +'</div>'
+      +'<div class="rappel-row-inputs">'
+      +'<div style="flex:1;min-width:120px"><label style="font-size:.75rem;color:#64748b;display:block">Date renouvellement</label>'
+      +'<input type="date" value="'+(n.dateRenouv||'')+'" onchange="patch(\'notes\',\''+n.id+'\',\'dateRenouv\',this.value)"></div>'
+      +'<div style="flex:2;min-width:150px"><label style="font-size:.75rem;color:#64748b;display:block">Commentaire</label>'
+      +'<input type="text" value="'+esc(n.commentaire||'')+'" placeholder="Commentaire…" oninput="patch(\'notes\',\''+n.id+'\',\'commentaire\',this.value)"></div>'
+      +'</div>'
+      +'</div>';
+  });
+  document.getElementById('notes-list').innerHTML=html;
+}
+
+// ============================================================
+// RENDER TAB EPARGNE
+// ============================================================
+function renderEpargne(){
+  var total=totalEpargneGlobal();
+  var verse=0;
+  var d=getDonneesMois(currentMois);
+  if(d&&d.versements){
+    verse=d.versements.reduce(function(s,x){return s+(parseFloat(x.montant)||0);},0);
+  }
+  document.getElementById('e-total-global').textContent=fmt(total);
+  document.getElementById('e-verse-mois').textContent=fmt(verse);
+
+  var html='';
+  state.livrets.forEach(function(l){
+    var col=l.couleur||'#3b82f6';
+    var v=versementLivretMois(l.id,currentMois);
+    var projete=(parseFloat(l.solde)||0)+v;
+    html+='<div class="livret-card" style="background:'+hexLighter(col)+'15;border-color:'+col+'">'
+      +'<button class="btn-del-livret" onclick="delLivret(\''+l.id+'\')">✕</button>'
+      +'<div class="livret-name" style="color:'+col+'">'+esc(l.nom)+'</div>'
+      +'<div class="livret-solde" style="color:'+col+'">'+fmt(l.solde)+'</div>'
+      +'<div class="livret-versement">Versé ce mois : '+fmt(v)+'</div>'
+      +'<div class="livret-projete" style="color:'+col+'">Projeté : '+fmt(projete)+'</div>'
+      +'</div>';
+  });
+  if(state.livrets.length===0){
+    html='<div style="color:#94a3b8;font-size:.88rem;padding:8px">Aucun livret. Cliquez sur "+ Nouveau livret".</div>';
+  }
+  document.getElementById('livrets-grid').innerHTML=html;
+}
+
+// ============================================================
+// RENDER TAB GRAPHIQUES
+// ============================================================
+function renderGraphiques(){
+  var cats=calcCats(currentMois);
+  var t=calcTotaux(currentMois);
+  var total=Object.values(cats).reduce(function(s,v){return s+v;},0)||1;
+
+  // CAMEMBERT
+  var entries=Object.keys(cats).filter(function(c){return cats[c]>0;}).map(function(c){return{cat:c,val:cats[c]};});
+  entries.sort(function(a,b){return b.val-a.val;});
+  drawPie(entries,total);
+
+  // BARRES
+  drawBars(t);
+
+  // DETAIL CATS
+  var html='';
+  entries.forEach(function(e){
+    var col=catColor(e.cat);
+    var pct=total>0?Math.round(e.val/total*100):0;
+    html+='<div class="cat-card" style="border-left:4px solid '+col+'">'
+      +'<div class="cc-name">'+e.cat+'</div>'
+      +'<div class="cc-val" style="color:'+col+'">'+fmt(e.val)+'</div>'
+      +'<div class="cc-pct" style="color:'+col+'">'+pct+'%</div>'
+      +'</div>';
+  });
+  document.getElementById('cat-cards').innerHTML=html||'<div style="color:#94a3b8;font-size:.88rem">Aucune dépense ce mois.</div>';
+}
+
+function drawPie(entries,total){
+  var svg=document.getElementById('pie-svg');
+  var cx=90,cy=90,r=80;
+  var html='';
+  var legendHtml='';
+  if(entries.length===0){
+    html='<circle cx="90" cy="90" r="80" fill="#f1f5f9"/><text x="90" y="95" text-anchor="middle" fill="#94a3b8" font-size="12">Aucune donnée</text>';
+    svg.innerHTML=html;
+    document.getElementById('pie-legend').innerHTML='';
+    return;
+  }
+  var startAngle=-Math.PI/2;
+  entries.forEach(function(e){
+    var pct=e.val/total;
+    var angle=pct*2*Math.PI;
+    var endAngle=startAngle+angle;
+    var x1=cx+r*Math.cos(startAngle);
+    var y1=cy+r*Math.sin(startAngle);
+    var x2=cx+r*Math.cos(endAngle);
+    var y2=cy+r*Math.sin(endAngle);
+    var large=angle>Math.PI?1:0;
+    var col=catColor(e.cat);
+    if(pct>0.999){
+      html+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+col+'"/>';
+    }else{
+      html+='<path d="M'+cx+','+cy+' L'+x1+','+y1+' A'+r+','+r+' 0 '+large+',1 '+x2+','+y2+' Z" fill="'+col+'"/>';
+    }
+    var midAngle=startAngle+angle/2;
+    var tx=cx+(r*0.65)*Math.cos(midAngle);
+    var ty=cy+(r*0.65)*Math.sin(midAngle);
+    var p=Math.round(pct*100);
+    if(p>=5){
+      html+='<text x="'+tx.toFixed(1)+'" y="'+(ty+4).toFixed(1)+'" text-anchor="middle" fill="white" font-size="11" font-weight="bold">'+p+'%</text>';
+    }
+    legendHtml+='<div class="pie-legend-item"><div class="pie-legend-dot" style="background:'+col+'"></div><div style="flex:1">'+e.cat+'</div><div style="font-weight:600">'+fmt(e.val)+'</div></div>';
+    startAngle=endAngle;
+  });
+  svg.innerHTML=html;
+  document.getElementById('pie-legend').innerHTML=legendHtml;
+}
+
+function drawBars(t){
+  var svg=document.getElementById('bars-svg');
+  var labels=['Revenus','Fixes','Variables','Épargne','Dispo'];
+  var values=[t.revenus,t.fixes,t.variables,t.epargne,Math.max(0,t.solde)];
+  var colors=['#10b981','#ef4444','#f97316','#3b82f6','#06b6d4'];
+  var maxV=Math.max.apply(null,values)||1;
+  var w=400,h=220,pad=40,barW=42,gap=18;
+  var html='';
+  labels.forEach(function(lbl,i){
+    var bh=Math.round((values[i]/maxV)*(h-pad-20));
+    var x=pad+i*(barW+gap);
+    var y=h-pad-bh;
+    html+='<rect x="'+x+'" y="'+y+'" width="'+barW+'" height="'+bh+'" rx="6" fill="'+colors[i]+'"/>';
+    html+='<text x="'+(x+barW/2)+'" y="'+(h-pad+14)+'" text-anchor="middle" fill="#64748b" font-size="10">'+lbl+'</text>';
+    if(values[i]>0){
+      html+='<text x="'+(x+barW/2)+'" y="'+(y-4)+'" text-anchor="middle" fill="#475569" font-size="9">'+fmt(values[i])+'</text>';
+    }
+  });
+  // axe
+  html+='<line x1="'+pad+'" y1="'+(h-pad)+'" x2="'+(w-10)+'" y2="'+(h-pad)+'" stroke="#e2e8f0" stroke-width="1"/>';
+  svg.innerHTML=html;
+}
+
+// ============================================================
+// RENDER TAB HISTORIQUE
+// ============================================================
+function renderHistorique(mode){
+  if(mode==='mensuel'){
+    renderHistMensuel();
+  }else{
+    renderHistAnnuel();
+  }
+}
+
+function renderHistMensuel(){
+  var keys=getMoisKeys().slice(-12);
+  if(keys.length===0){
+    document.getElementById('hist-mensuel').innerHTML='<div style="color:#94a3b8;font-size:.88rem;padding:16px">Aucune donnée.</div>';
+    return;
+  }
+  // courbe SVG 4 lignes
+  var svgHtml=drawHistCourbe(keys);
+  // tableau
+  var tblHtml='<div style="overflow-x:auto;margin-top:16px"><table class="hist-table"><thead><tr>'
+    +'<th>Mois</th><th>Revenus</th><th>Fixes</th><th>Variables</th><th>Épargne</th><th>Disponible</th>'
+    +'</tr></thead><tbody>';
+  keys.forEach(function(k){
+    var t=calcTotaux(k);
+    var isCurrentMois=(k===currentMois);
+    tblHtml+='<tr'+(isCurrentMois?' style="background:#eff6ff;font-weight:600"':'')+'>'
+      +'<td>'+moisLabel(k)+'</td>'
+      +'<td style="color:#10b981">'+fmt(t.revenus)+'</td>'
+      +'<td style="color:#ef4444">'+fmt(t.fixes)+'</td>'
+      +'<td style="color:#f97316">'+fmt(t.variables)+'</td>'
+      +'<td style="color:#3b82f6">'+fmt(t.epargne)+'</td>'
+      +'<td style="color:'+(t.solde>=0?'#3b82f6':'#ef4444')+'">'+fmt(t.solde)+'</td>'
+      +'</tr>';
+  });
+  tblHtml+='</tbody></table></div>';
+  document.getElementById('hist-mensuel').innerHTML=svgHtml+tblHtml;
+}
+
+function drawHistCourbe(keys){
+  var w=700,h=220,padL=60,padB=30,padT=20,padR=20;
+  var n=keys.length;
+  var allData=keys.map(function(k){return calcTotaux(k);});
+  var allVals=[];
+  allData.forEach(function(t){
+    allVals.push(t.revenus,t.fixes+t.variables,t.epargne,t.solde);
+  });
+  var maxV=Math.max.apply(null,allVals.filter(function(v){return v>0;}))||1;
+  var minV=Math.min.apply(null,allVals)||0;
+  var range=Math.max(maxV-Math.min(minV,0),1);
+
+  function xPos(i){return padL+(i/(Math.max(n-1,1)))*(w-padL-padR);}
+  function yPos(v){return padT+(1-(v-Math.min(minV,0))/range)*(h-padT-padB);}
+
+  var lines=[
+    {key:'revenus',color:'#10b981',label:'Revenus'},
+    {key:'depenses',color:'#ef4444',label:'Dépenses'},
+    {key:'epargne',color:'#1e40af',label:'Épargne'},
+    {key:'solde',color:'#93c5fd',label:'Disponible'}
+  ];
+  var html='<svg width="100%" viewBox="0 0 '+w+' '+h+'" style="display:block;margin-bottom:8px">';
+
+  // grille
+  for(var gi=0;gi<4;gi++){
+    var gy=padT+gi*(h-padT-padB)/3;
+    html+='<line x1="'+padL+'" y1="'+gy.toFixed(0)+'" x2="'+(w-padR)+'" y2="'+gy.toFixed(0)+'" stroke="#f1f5f9" stroke-width="1"/>';
+    var gv=minV<0?Math.min(minV,0)+range*(1-gi/3):maxV*(1-gi/3);
+    html+='<text x="'+(padL-4)+'" y="'+(gy+4).toFixed(0)+'" text-anchor="end" fill="#94a3b8" font-size="9">'+Math.round(gv/1000)+'k</text>';
+  }
+
+  lines.forEach(function(line){
+    var pts='';
+    allData.forEach(function(t,i){
+      var v;
+      if(line.key==='depenses')v=t.fixes+t.variables;
+      else v=t[line.key];
+      pts+=xPos(i).toFixed(1)+','+yPos(v).toFixed(1)+' ';
+    });
+    html+='<polyline points="'+pts.trim()+'" fill="none" stroke="'+line.color+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+    // points
+    allData.forEach(function(t,i){
+      var v;
+      if(line.key==='depenses')v=t.fixes+t.variables;
+      else v=t[line.key];
+      html+='<circle cx="'+xPos(i).toFixed(1)+'" cy="'+yPos(v).toFixed(1)+'" r="3" fill="'+line.color+'"/>';
+    });
+  });
+
+  // labels X
+  keys.forEach(function(k,i){
+    var p=parseMois(k);
+    var lbl=MOIS_NOMS[p.month].substring(0,3)+' '+p.year.toString().slice(2);
+    html+='<text x="'+xPos(i).toFixed(1)+'" y="'+(h-4)+'" text-anchor="middle" fill="#94a3b8" font-size="9">'+lbl+'</text>';
+  });
+
+  // légende
+  var lx=padL;
+  lines.forEach(function(line){
+    html+='<rect x="'+lx+'" y="4" width="12" height="6" rx="3" fill="'+line.color+'"/>';
+    html+='<text x="'+(lx+15)+'" y="11" fill="#64748b" font-size="9">'+line.label+'</text>';
+    lx+=70;
+  });
+
+  html+='</svg>';
+  return html;
+}
+
+function renderHistAnnuel(){
+  var keys=getMoisKeys();
+  if(keys.length===0){
+    document.getElementById('hist-annuel').innerHTML='<div style="color:#94a3b8;font-size:.88rem;padding:16px">Aucune donnée.</div>';
+    return;
+  }
+  var annees={};
+  keys.forEach(function(k){
+    var p=parseMois(k);
+    var y=p.year;
+    if(!annees[y])annees[y]=[];
+    annees[y].push(k);
+  });
+
+  var html='';
+  Object.keys(annees).sort().reverse().forEach(function(y){
+    var moisList=annees[y];
+    var totRev=0,totDep=0,totEp=0;
+    moisList.forEach(function(k){
+      var t=calcTotaux(k);
+      totRev+=t.revenus;totDep+=t.fixes+t.variables;totEp+=t.epargne;
+    });
+    html+='<div class="annee-card">'
+      +'<h4>'+y+'</h4>'
+      +'<div class="annee-stats">'
+      +'<span style="color:#10b981;font-weight:600">Revenus : '+fmt(totRev)+'</span>'
+      +'<span style="color:#ef4444;font-weight:600">Dépenses : '+fmt(totDep)+'</span>'
+      +'<span style="color:#3b82f6;font-weight:600">Épargne : '+fmt(totEp)+'</span>'
+      +'</div>'
+      +drawBarsMois(moisList,y)
+      +'</div>';
+  });
+  document.getElementById('hist-annuel').innerHTML=html;
+}
+
+function drawBarsMois(moisList,annee){
+  var w=660,h=140,padL=10,padB=30,padT=10;
+  var allData=moisList.map(function(k){var t=calcTotaux(k);return t.revenus+t.fixes+t.variables;});
+  var maxV=Math.max.apply(null,allData)||1;
+  var barW=Math.floor((w-padL-10)/moisList.length)-4;
+  var html='<svg width="100%" viewBox="0 0 '+w+' '+h+'" style="display:block;margin-top:8px">';
+  moisList.forEach(function(k,i){
+    var t=calcTotaux(k);
+    var x=padL+i*(barW+4);
+    var bhr=Math.round((t.revenus/maxV)*(h-padT-padB));
+    var bhd=Math.round(((t.fixes+t.variables)/maxV)*(h-padT-padB));
+    var p=parseMois(k);
+    html+='<rect x="'+x+'" y="'+(h-padB-bhr)+'" width="'+barW+'" height="'+bhr+'" rx="4" fill="#10b98140"/>';
+    html+='<rect x="'+x+'" y="'+(h-padB-bhd)+'" width="'+barW+'" height="'+bhd+'" rx="4" fill="#ef444460"/>';
+    html+='<text x="'+(x+barW/2)+'" y="'+(h-4)+'" text-anchor="middle" fill="#94a3b8" font-size="9">'+MOIS_NOMS[p.month].substring(0,3)+'</text>';
+  });
+  html+='</svg>';
+  return html;
+}
+
+// ============================================================
+// ACTIONS CRUD
+// ============================================================
+function addRevenu(){
+  var d=getDonneesMois(currentMois);
+  d.revenus.push({id:uid(),libelle:'',montant:0});
+  save();render();
+}
+function addFix(){
+  var d=getDonneesMois(currentMois);
+  d.depensesFixes.push({id:uid(),libelle:'',montant:0,categorie:'Autre'});
+  save();render();
+}
+function addVariable(){
+  var d=getDonneesMois(currentMois);
+  d.depensesVariables.push({id:uid(),libelle:'',montant:0,categorie:'Autre',date:todayStr()});
+  save();render();
+}
+function addNote(){
+  state.notes.push({id:uid(),libelle:'',montant:0,dateRenouv:'',commentaire:''});
+  save();render();
+}
+function addAvantage(){
+  state.avantages.push({id:uid(),type:'Chèques cadeaux',montantInitial:0,utilise:0,expiration:'',note:''});
+  save();render();
+}
+function delItem(section,id){
+  var d=getDonneesMois(currentMois);
+  if(!d)return;
+  if(section==='revenus')d.revenus=d.revenus.filter(function(x){return x.id!==id;});
+  else if(section==='fixes')d.depensesFixes=d.depensesFixes.filter(function(x){return x.id!==id;});
+  else if(section==='variables')d.depensesVariables=d.depensesVariables.filter(function(x){return x.id!==id;});
+  save();render();
+}
+function delNote(id){
+  state.notes=state.notes.filter(function(x){return x.id!==id;});
+  save();render();
+}
+function delAvantage(id){
+  state.avantages=state.avantages.filter(function(x){return x.id!==id;});
+  save();render();
+}
+function delLivret(id){
+  if(!confirm('Supprimer ce livret ? Cette action est irréversible.'))return;
+  state.livrets=state.livrets.filter(function(x){return x.id!==id;});
+  // clean versements
+  Object.keys(state.donnees).forEach(function(k){
+    if(state.donnees[k].versements){
+      state.donnees[k].versements=state.donnees[k].versements.filter(function(v){return v.livretId!==id;});
+    }
+  });
+  save();render();
+}
+
+// ============================================================
+// MODAL LIVRET
+// ============================================================
+function openModalLivret(){
+  document.getElementById('modal-title').textContent='Nouveau livret';
+  document.getElementById('modal-body').innerHTML=
+    '<div class="modal-form-row"><label>Nom du livret</label><input type="text" id="ml-nom" placeholder="Livret A, PEL…"></div>'
+    +'<div class="modal-form-row"><label>Solde initial (€)</label><input type="number" id="ml-solde" placeholder="0" min="0" step="0.01"></div>'
+    +'<div class="modal-form-row"><label>Couleur</label><input type="color" id="ml-couleur" value="#3b82f6" style="width:60px;height:36px;border:none;border-radius:8px;cursor:pointer"></div>';
+  _modalAction='livret';
+  document.getElementById('modal-overlay').classList.add('open');
+  setTimeout(function(){document.getElementById('ml-nom').focus();},50);
+}
+
+function modalConfirm(){
+  if(_modalAction==='livret'){
+    var nom=document.getElementById('ml-nom').value.trim();
+    var solde=parseFloat(document.getElementById('ml-solde').value)||0;
+    var couleur=document.getElementById('ml-couleur').value;
+    if(!nom){alert('Veuillez saisir un nom.');return;}
+    state.livrets.push({id:uid(),nom:nom,solde:solde,couleur:couleur});
+    save();
+    closeModalDirect();
+    render();
+  }
+}
+function closeModal(e){if(e.target===document.getElementById('modal-overlay'))closeModalDirect();}
+function closeModalDirect(){document.getElementById('modal-overlay').classList.remove('open');_modalAction=null;}
+
+// ============================================================
+// EXPORT / IMPORT / RESET
+// ============================================================
+function exportJSON(){
+  var blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='budget_sauvegarde_'+todayStr()+'.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function importJSON(){
+  document.getElementById('import-file').click();
+}
+function handleImport(e){
+  var file=e.target.files[0];
+  if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(ev){
+    try{
+      var data=JSON.parse(ev.target.result);
+      if(!data.donnees)throw new Error('Format invalide');
+      if(!confirm('Importer cette sauvegarde ? Les données actuelles seront remplacées.'))return;
+      state=data;
+      if(!state.livrets)state.livrets=[];
+      if(!state.notes)state.notes=[];
+      if(!state.avantages)state.avantages=[];
+      save();render();
+    }catch(err){alert('Fichier invalide : '+err.message);}
+  };
+  reader.readAsText(file);
+  e.target.value='';
+}
+function resetMois(){
+  if(!confirm('Réinitialiser toutes les données du mois '+moisLabel(currentMois)+' ?'))return;
+  delete state.donnees[currentMois];
+  initMois(currentMois);
+  render();
+}
+
+// ============================================================
+// TABS
+// ============================================================
+function showTab(n){
+  currentTab=n;
+  document.querySelectorAll('.tab-btn').forEach(function(b,i){
+    b.classList.toggle('active',i===n);
+  });
+  document.querySelectorAll('.tab-panel').forEach(function(p,i){
+    p.classList.toggle('active',i===n);
+  });
+  if(n===1)renderEpargne();
+  if(n===2)renderGraphiques();
+  if(n===3)renderHistorique(document.getElementById('hist-btn-m').classList.contains('active')?'mensuel':'annuel');
+}
+
+function showHist(mode){
+  document.getElementById('hist-btn-m').classList.toggle('active',mode==='mensuel');
+  document.getElementById('hist-btn-a').classList.toggle('active',mode==='annuel');
+  document.getElementById('hist-mensuel').style.display=mode==='mensuel'?'':'none';
+  document.getElementById('hist-annuel').style.display=mode==='annuel'?'':'none';
+  renderHistorique(mode);
+}
+
+// ============================================================
+// RENDER PRINCIPAL
+// ============================================================
+function render(){
+  document.getElementById('mois-label').textContent=moisLabel(currentMois);
+  renderSaisie();
+  refreshTotals();
+  renderAvantagesBadges();
+  if(currentTab===1)renderEpargne();
+  if(currentTab===2)renderGraphiques();
+  if(currentTab===3){
+    var mode=document.getElementById('hist-btn-m').classList.contains('active')?'mensuel':'annuel';
+    renderHistorique(mode);
+  }
+}
+
+// ============================================================
+// HELPERS
+// ============================================================
+function esc(s){
+  return (s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function fmtDate(s){
+  if(!s)return '';
+  var p=s.split('-');
+  return p[2]+'/'+p[1]+'/'+p[0];
+}
+function catOptions(selected){
+  return CATS_LIST.map(function(c){
+    return '<option value="'+c+'"'+(c===selected?' selected':'')+'>'+c+'</option>';
+  }).join('');
+}
+function avTypeOptions(selected){
+  return AV_TYPES_LIST.map(function(t){
+    return '<option value="'+t+'"'+(t===selected?' selected':'')+'>'+t+'</option>';
+  }).join('');
+}
+function hexLighter(hex){
+  return hex;
+}
+
+// ============================================================
+// INIT
+// ============================================================
+(function(){
+  load();
+  var now=new Date();
+  currentMois=moisKey(now);
+  initMois(currentMois);
+  render();
+})();
+</script>
+</body>
+</html>
